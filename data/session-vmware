@@ -1,0 +1,4 @@
+#!/bin/sh
+# Copyright 2026, Angelo Scarnà. All rights reserved.
+# Run at every login by the session hook of V\OS.
+/bin/sh /system/boot/StartGuestAgents

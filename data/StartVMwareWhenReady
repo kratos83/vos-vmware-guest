@@ -1,0 +1,29 @@
+#!/bin/sh
+# Copyright 2026, Angelo Scarnà. All rights reserved.
+# Run by the input_server add-on, which loads before the Deskbar: wait for it,
+# or there is nowhere to put the icon, then start the guest support.
+
+# Read it when something does not start.
+log="/tmp/vmware-guest-start-$(id -u).log"
+: > "$log"
+
+tries=0
+while ! pgrep -u "$(id -u)" -x Deskbar >/dev/null 2>&1; do
+	tries=$((tries + 1))
+	# Without a Deskbar the agents start anyway.
+	[ "$tries" -ge 60 ] && break
+	sleep 1
+done
+echo "Deskbar process: waited ${tries}s" >> "$log"
+
+/bin/sh /system/boot/session.d/vmware >> "$log" 2>&1
+
+# A Deskbar that has just started may not take icons yet, or drop one added
+# while it restores its own: ask again for a while. The program does nothing
+# when the icon is already there, or turned off in the preferences.
+program=/system/add-ons/VMware/VMware
+for attempt in 1 2 3 4 5 6; do
+	sleep 5
+	"$program" --deskbar >> "$log" 2>&1
+	echo "Deskbar icon, attempt $attempt: exit $?" >> "$log"
+done
